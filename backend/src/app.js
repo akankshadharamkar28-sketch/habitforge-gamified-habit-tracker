@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import authRoutes from "./routes/authRoutes.js";
-
+import habitRoutes from "./routes/habitRoutes.js";
 const app = express();
 
 // Middleware
@@ -15,5 +15,5 @@ app.get("/", (req, res) => {
 
 // Auth Routes
 app.use("/api/auth", authRoutes);
-
+app.use("/api/habits", habitRoutes);
 export default app;
