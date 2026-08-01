@@ -47,6 +47,11 @@ const userSchema = new mongoose.Schema(
       default: 0,
     },
 
+    lastCompletedDate: {
+      type: Date,
+      default: null,
+    },
+
     badges: [
       {
         type: String,
@@ -60,7 +65,7 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 const User = mongoose.model("User", userSchema);

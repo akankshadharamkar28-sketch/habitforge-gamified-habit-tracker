@@ -28,6 +28,7 @@ const habitSchema = new mongoose.Schema(
         "Work",
         "Personal",
         "Finance",
+         "Mindfulness",
         "Other",
       ],
       default: "Personal",
