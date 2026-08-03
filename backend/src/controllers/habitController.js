@@ -1,5 +1,6 @@
 import Habit from "../models/Habit.js";
 import User from "../models/User.js";
+import HabitLog from "../models/HabitLog.js";
 // ====================================
 // Create Habit
 // POST /api/habits
@@ -187,7 +188,11 @@ export const completeHabit = async (req, res) => {
 
     habit.completedDates.push(new Date());
     await habit.save();
-
+// Save Habit Log
+await HabitLog.create({
+  user: req.user._id,
+  habit: habit._id,
+});
 // Get current user
 const user = await User.findById(req.user._id);
 
