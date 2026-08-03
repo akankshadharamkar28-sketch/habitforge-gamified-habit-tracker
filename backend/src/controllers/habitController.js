@@ -1,6 +1,7 @@
 import Habit from "../models/Habit.js";
 import User from "../models/User.js";
 import HabitLog from "../models/HabitLog.js";
+import { applyGamification } from "../utils/gamification.js";
 // ====================================
 // Create Habit
 // POST /api/habits
@@ -210,24 +211,28 @@ if (lastDate) {
 
 // Update streak
 if (!lastDate) {
-  // First habit ever
+  // First completion
   user.currentStreak = 1;
 } else {
+
+  let expectedDays = 1;
+
+  // Weekly habits should be completed every 7 days
+  if (habit.frequency === "Weekly") {
+    expectedDays = 7;
+  }
+
   const diffDays = Math.floor(
     (currentDate - lastDate) / (1000 * 60 * 60 * 24)
   );
 
-  if (diffDays === 1) {
-    // Consecutive day
+  if (diffDays === expectedDays) {
     user.currentStreak += 1;
-  } else if (diffDays > 1) {
-    // Missed one or more days
+  } else if (diffDays > expectedDays) {
     user.currentStreak = 1;
   }
-  // diffDays === 0 means already completed today,
-  // streak remains unchanged
-}
 
+}
 // Update longest streak
 if (user.currentStreak > user.longestStreak) {
   user.longestStreak = user.currentStreak;
@@ -236,11 +241,8 @@ if (user.currentStreak > user.longestStreak) {
 // Save today's completion date
 user.lastCompletedDate = new Date();
 
-// Add XP
-user.xp += 10;
-
-// Calculate Level
-user.level = Math.floor(user.xp / 100) + 1;
+// Apply Gamification
+applyGamification(user);
 
 // Save user
 await user.save();

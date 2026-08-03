@@ -58,6 +58,12 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
+    achievements: [
+  {
+    type: String,
+  },
+],
+
     isPremium: {
       type: Boolean,
       default: false,
