@@ -8,6 +8,12 @@ import { useAuth } from "../context/AuthContext";
 import AddHabitButton from "../components/habits/AddHabitButton";
 import AddHabitModal from "../components/habits/AddHabitModal";
 import HabitForm from "../components/habits/HabitForm";
+import SearchBar from "../components/habits/SearchBar";
+import CategoryFilter from "../components/habits/CategoryFilter";
+import FrequencyFilter from "../components/habits/FrequencyFilter";
+import SortFilter from "../components/habits/SortFilter";
+import EmptyState from "../components/habits/EmptyState";
+import toast from "react-hot-toast";
 const Habits = () => {
   const { token } = useAuth();
 
@@ -15,6 +21,10 @@ const Habits = () => {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
 const [creating, setCreating] = useState(false);
+const [searchTerm, setSearchTerm] = useState("");
+const [category, setCategory] = useState("All");
+const [frequency, setFrequency] = useState("All");
+const [sortBy, setSortBy] = useState("newest");
 const [editingHabit, setEditingHabit] = useState(null);
 const [updating, setUpdating] = useState(false);
 
@@ -41,6 +51,7 @@ const [updating, setUpdating] = useState(false);
     setCreating(true);
 
     await createHabit(habitData, token);
+    toast.success("Habit created successfully!");
 
     setShowModal(false);
     await fetchHabits();
@@ -60,6 +71,7 @@ const handleUpdateHabit = async (habitData) => {
       habitData,
       token
     );
+    toast.success("Habit updated successfully!");
 
     setShowModal(false);
     setEditingHabit(null);
@@ -80,6 +92,7 @@ const handleDeleteHabit = async (id) => {
 
   try {
     await deleteHabit(id, token);
+    toast.success("Habit deleted successfully!");
 
     await fetchHabits();
   } catch (error) {
@@ -87,29 +100,55 @@ const handleDeleteHabit = async (id) => {
   }
 };
 const handleCompleteHabit = async (id) => {
-  
-
   try {
     await completeHabit(id, token);
-
+    toast.success("Habit completed! 🎉");
 
     await fetchHabits();
   } catch (error) {
-    console.log(error);
-  
-};
-  try {
-    await completeHabit(id, token);
-
-    await fetchHabits();
-  } catch (error) {
-  alert(error.response?.data?.message);
-}
+   toast.error(
+  error.response?.data?.message ||
+  "Something went wrong"
+);
+  }
 };
 const handleEditHabit = (habit) => {
   setEditingHabit(habit);
   setShowModal(true);
 };
+const filteredHabits = habits
+  .filter((habit) => {
+    const matchesSearch = habit.title
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+    const matchesCategory =
+      category === "All" ||
+      habit.category === category;
+
+    const matchesFrequency =
+      frequency === "All" ||
+      habit.frequency === frequency;
+
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesFrequency
+    );
+  })
+  .sort((a, b) => {
+    if (sortBy === "newest") {
+      return (
+        new Date(b.createdAt) -
+        new Date(a.createdAt)
+      );
+    }
+
+    return (
+      new Date(a.createdAt) -
+      new Date(b.createdAt)
+    );
+  });
 
   return (
     <DashboardLayout>
@@ -121,22 +160,39 @@ const handleEditHabit = (habit) => {
         <p className="text-gray-500 mt-2 mb-6">
           Manage all your habits here.
         </p>
-
+        <SearchBar
+  value={searchTerm}
+  onChange={(e) => setSearchTerm(e.target.value)}
+/>
+<CategoryFilter
+  value={category}
+  onChange={(e) => setCategory(e.target.value)}
+/>
+<FrequencyFilter
+  value={frequency}
+  onChange={(e) => setFrequency(e.target.value)}
+/>
+<SortFilter
+  value={sortBy}
+  onChange={(e) => setSortBy(e.target.value)}
+/>
         {loading ? (
           <p>Loading habits...</p>
-        ) : habits.length === 0 ? (
-          <p>No habits found.</p>
-        ) : (
+       ) : filteredHabits.length === 0 ? (
+  <EmptyState
+    onAddHabit={() => {
+      setEditingHabit(null);
+      setShowModal(true);
+    }}
+  />
+) : (
           <div className="grid gap-4">
-            {habits.map((habit) => (
+            {filteredHabits.map((habit) => (
              <HabitCard
   key={habit._id}
   habit={habit}
   onComplete={handleCompleteHabit}
- onEdit={(habit) => {
-  setEditingHabit(habit);
-  setShowModal(true);
-}}
+ onEdit={handleEditHabit}
   onDelete={handleDeleteHabit}
 />
             ))}
