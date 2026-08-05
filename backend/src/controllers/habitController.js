@@ -9,14 +9,7 @@ import { applyGamification } from "../utils/gamification.js";
 
 export const createHabit = async (req, res) => {
   try {
-    const {
-      title,
-      description,
-      category,
-      icon,
-      color,
-      frequency,
-    } = req.body;
+    const { title, description, category, icon, color, frequency } = req.body;
 
     // Validation
     if (!title) {
@@ -90,7 +83,7 @@ export const updateHabit = async (req, res) => {
       {
         new: true,
         runValidators: true,
-      }
+      },
     );
 
     if (!habit) {
@@ -130,7 +123,7 @@ export const deleteHabit = async (req, res) => {
       },
       {
         new: true,
-      }
+      },
     );
 
     if (!habit) {
@@ -157,8 +150,6 @@ export const deleteHabit = async (req, res) => {
 // PATCH /api/habits/:id/complete
 // ====================================
 
-
-
 export const completeHabit = async (req, res) => {
   try {
     const habit = await Habit.findOne({
@@ -177,7 +168,7 @@ export const completeHabit = async (req, res) => {
     const today = new Date().toDateString();
 
     const alreadyCompleted = habit.completedDates.some(
-      (date) => new Date(date).toDateString() === today
+      (date) => new Date(date).toDateString() === today,
     );
 
     if (alreadyCompleted) {
@@ -189,63 +180,61 @@ export const completeHabit = async (req, res) => {
 
     habit.completedDates.push(new Date());
     await habit.save();
-// Save Habit Log
-await HabitLog.create({
-  user: req.user._id,
-  habit: habit._id,
-});
-// Get current user
-const user = await User.findById(req.user._id);
+    // Save Habit Log
+    await HabitLog.create({
+      user: req.user._id,
+      habit: habit._id,
+    });
+    // Get current user
+    const user = await User.findById(req.user._id);
 
-// Today's date
-const currentDate = new Date();
-currentDate.setHours(0, 0, 0, 0);
-// Last completed date
-const lastDate = user.lastCompletedDate
-  ? new Date(user.lastCompletedDate)
-  : null;
+    // Today's date
+    const currentDate = new Date();
+    currentDate.setHours(0, 0, 0, 0);
+    // Last completed date
+    const lastDate = user.lastCompletedDate
+      ? new Date(user.lastCompletedDate)
+      : null;
 
-if (lastDate) {
-  lastDate.setHours(0, 0, 0, 0);
-}
+    if (lastDate) {
+      lastDate.setHours(0, 0, 0, 0);
+    }
 
-// Update streak
-if (!lastDate) {
-  // First completion
-  user.currentStreak = 1;
-} else {
+    // Update streak
+    if (!lastDate) {
+      // First completion
+      user.currentStreak = 1;
+    } else {
+      let expectedDays = 1;
 
-  let expectedDays = 1;
+      // Weekly habits should be completed every 7 days
+      if (habit.frequency === "Weekly") {
+        expectedDays = 7;
+      }
 
-  // Weekly habits should be completed every 7 days
-  if (habit.frequency === "Weekly") {
-    expectedDays = 7;
-  }
+      const diffDays = Math.floor(
+        (currentDate - lastDate) / (1000 * 60 * 60 * 24),
+      );
 
-  const diffDays = Math.floor(
-    (currentDate - lastDate) / (1000 * 60 * 60 * 24)
-  );
+      if (diffDays === expectedDays) {
+        user.currentStreak += 1;
+      } else if (diffDays > expectedDays) {
+        user.currentStreak = 1;
+      }
+    }
+    // Update longest streak
+    if (user.currentStreak > user.longestStreak) {
+      user.longestStreak = user.currentStreak;
+    }
 
-  if (diffDays === expectedDays) {
-    user.currentStreak += 1;
-  } else if (diffDays > expectedDays) {
-    user.currentStreak = 1;
-  }
+    // Save today's completion date
+    user.lastCompletedDate = new Date();
 
-}
-// Update longest streak
-if (user.currentStreak > user.longestStreak) {
-  user.longestStreak = user.currentStreak;
-}
+    // Apply Gamification
+    applyGamification(user);
 
-// Save today's completion date
-user.lastCompletedDate = new Date();
-
-// Apply Gamification
-applyGamification(user);
-
-// Save user
-await user.save();
+    // Save user
+    await user.save();
     res.status(200).json({
       success: true,
       message: "Habit completed! +10 XP",
