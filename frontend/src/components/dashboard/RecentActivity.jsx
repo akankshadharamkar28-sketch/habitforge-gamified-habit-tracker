@@ -39,9 +39,9 @@ const RecentActivity = ({ activities }) => {
               </div>
 
               <span className="text-xs text-gray-400">
-                {new Date(
-                  activity.completedAt
-                ).toLocaleDateString()}
+               {new Date(
+  activity.completedAt
+).toLocaleString()}
               </span>
             </div>
           ))}

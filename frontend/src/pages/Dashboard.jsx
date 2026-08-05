@@ -7,6 +7,10 @@ import StatsCard from "../components/dashboard/StatsCard";
 import ProgressCard from "../components/dashboard/ProgressCard";
 import RecentActivity from "../components/dashboard/RecentActivity";
 import WeeklyProgress from "../components/dashboard/WeeklyProgress";
+import XPProgressCard from "../components/dashboard/XPProgressCard";
+import WeeklyActivityChart from "../components/dashboard/WeeklyActivityChart";
+import QuickStats from "../components/dashboard/QuickStats";
+import Achievements from "../components/dashboard/Achievements";
 
 
 import { Flame, Trophy, Target, Star, } from "lucide-react";
@@ -76,11 +80,24 @@ return (
        <ProgressCard
       progress={dashboard?.todaysProgress || 0}
     />
+    <XPProgressCard
+  xp={dashboard?.xp || 0}
+  level={dashboard?.level || 1}
+/>
+<WeeklyActivityChart
+  weeklyProgress={dashboard?.weeklyProgress || 0}
+/>
     <WeeklyProgress
   progress={dashboard?.weeklyProgress || 0}
 />
     <RecentActivity
   activities={dashboard?.recentHabitLogs || []}
+/>
+<QuickStats
+  dashboard={dashboard}
+/>
+<Achievements
+  dashboard={dashboard}
 />
     </div>
   </DashboardLayout>
