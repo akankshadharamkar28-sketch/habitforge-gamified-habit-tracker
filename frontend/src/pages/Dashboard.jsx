@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import { useAuth } from "../context/AuthContext";
-import { getDashboardData } from "../services/dashboardService";
+import { getDashboardData, getAnalyticsData, } from "../services/dashboardService";
 import WelcomeCard from "../components/dashboard/WelcomeCard";
 import StatsCard from "../components/dashboard/StatsCard";
 import ProgressCard from "../components/dashboard/ProgressCard";
@@ -11,7 +11,9 @@ import XPProgressCard from "../components/dashboard/XPProgressCard";
 import WeeklyActivityChart from "../components/dashboard/WeeklyActivityChart";
 import QuickStats from "../components/dashboard/QuickStats";
 import Achievements from "../components/dashboard/Achievements";
-
+import WeeklyLineChart from "../components/dashboard/WeeklyLineChart";
+import MonthlyLineChart from "../components/dashboard/MonthlyLineChart";
+import HeatmapChart from "../components/dashboard/HeatmapChart";
 
 import { Flame, Trophy, Target, Star, } from "lucide-react";
 
@@ -19,12 +21,27 @@ const Dashboard = () => {
  const { token } = useAuth();
 
 const [dashboard, setDashboard] = useState(null);
+const [weeklyData, setWeeklyData] = useState([]);
+const [monthlyData, setMonthlyData] = useState([]);
+const [heatmapData, setHeatmapData] = useState([]);
 const [loading, setLoading] = useState(true);
 const fetchDashboard = async () => {
   try {
     const data = await getDashboardData(token);
 
     setDashboard(data.dashboard);
+    const analytics = await getAnalyticsData(token);
+
+setWeeklyData(
+  analytics.analytics.weeklyData
+);
+setMonthlyData(
+  analytics.analytics.monthlyData
+);
+setHeatmapData(
+  analytics.analytics.heatmapData
+);
+
   } catch (error) {
     console.log(error);
   } finally {
@@ -86,6 +103,15 @@ return (
 />
 <WeeklyActivityChart
   weeklyProgress={dashboard?.weeklyProgress || 0}
+/>
+<WeeklyLineChart
+  data={weeklyData}
+/>
+<MonthlyLineChart
+  data={monthlyData}
+/>
+<HeatmapChart
+  data={heatmapData}
 />
     <WeeklyProgress
   progress={dashboard?.weeklyProgress || 0}

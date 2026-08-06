@@ -9,3 +9,16 @@ export const getDashboardData = async (token) => {
 
   return data;
 };
+
+export const getAnalyticsData = async (token) => {
+  const { data } = await api.get(
+    "/dashboard/analytics",
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return data;
+};

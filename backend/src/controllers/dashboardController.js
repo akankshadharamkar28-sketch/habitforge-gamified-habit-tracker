@@ -74,3 +74,90 @@ const recentHabitLogs = await HabitLog.find({
     });
   }
 };
+
+// Analytics Data
+
+
+
+export const getAnalyticsData = async (req, res) => {
+  try {
+    const logs = await HabitLog.find({
+      user: req.user._id,
+    });
+
+    // Last 7 Days
+    const weeklyData = [];
+
+    // Last 30 Days
+const monthlyData = [];
+
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date();
+
+      date.setDate(date.getDate() - i);
+
+      const start = new Date(date);
+      start.setHours(0, 0, 0, 0);
+
+      const end = new Date(date);
+      end.setHours(23, 59, 59, 999);
+
+      const count = logs.filter((log) => {
+        return (
+          log.completedAt >= start &&
+          log.completedAt <= end
+        );
+      }).length;
+
+      weeklyData.push({
+        day: start.toLocaleDateString("en-US", {
+          weekday: "short",
+        }),
+        completed: count,
+      });
+    }
+
+    for (let i = 29; i >= 0; i--) {
+  const date = new Date();
+
+  date.setDate(date.getDate() - i);
+
+  const start = new Date(date);
+  start.setHours(0, 0, 0, 0);
+
+  const end = new Date(date);
+  end.setHours(23, 59, 59, 999);
+
+  const count = logs.filter((log) => {
+    return (
+      log.completedAt >= start &&
+      log.completedAt <= end
+    );
+  }).length;
+
+  monthlyData.push({
+    day: start.getDate(),
+    completed: count,
+  });
+}
+// Heatmap Data
+const heatmapData = logs.map((log) => ({
+  date: log.completedAt.toISOString().split("T")[0],
+  count: 1,
+}));
+
+    res.status(200).json({
+      success: true,
+      analytics: {
+  weeklyData,
+  monthlyData,
+  heatmapData,
+},
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
