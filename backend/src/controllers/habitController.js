@@ -2,6 +2,7 @@ import Habit from "../models/Habit.js";
 import User from "../models/User.js";
 import HabitLog from "../models/HabitLog.js";
 import { applyGamification } from "../utils/gamification.js";
+import { Parser } from "json2csv";
 // ====================================
 // Create Habit
 // POST /api/habits
@@ -11,6 +12,20 @@ export const createHabit = async (req, res) => {
   try {
     const { title, description, category, icon, color, frequency } = req.body;
 
+    const user = await User.findById(req.user._id);
+
+const totalHabits = await Habit.countDocuments({
+  user: req.user._id,
+  isArchived: false,
+});
+
+if (!user.isPremium && totalHabits >= 5) {
+  return res.status(403).json({
+    success: false,
+    message:
+      "Free users can create only 5 habits. Upgrade to Premium for unlimited habits.",
+  });
+}
     // Validation
     if (!title) {
       return res.status(400).json({
@@ -240,6 +255,52 @@ export const completeHabit = async (req, res) => {
       message: "Habit completed! +10 XP",
       habit,
     });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// ====================================
+// Export Habits CSV
+// GET /api/habits/export
+// ====================================
+
+export const exportHabitsCSV = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+
+if (!user.isPremium) {
+  return res.status(403).json({
+    success: false,
+    message: "This feature is available for Premium users only.",
+  });
+}
+    const habits = await Habit.find({
+      user: req.user._id,
+      isArchived: false,
+    });
+
+    const formattedHabits = habits.map((habit) => ({
+      Title: habit.title,
+      Description: habit.description,
+      Category: habit.category,
+      Frequency: habit.frequency,
+      CompletedDays: habit.completedDates.length,
+      CreatedAt: habit.createdAt.toLocaleDateString(),
+    }));
+
+    const parser = new Parser();
+
+    const csv = parser.parse(formattedHabits);
+
+    res.header("Content-Type", "text/csv");
+
+    res.attachment("habits.csv");
+
+    return res.send(csv);
   } catch (error) {
     res.status(500).json({
       success: false,

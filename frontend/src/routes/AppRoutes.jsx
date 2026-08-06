@@ -4,6 +4,7 @@ import Login from "../pages/Login";
 import Register from "../pages/Register";
 import Dashboard from "../pages/Dashboard";
 import Habits from "../pages/Habits";
+import Upgrade from "../pages/Upgrade";
 import NotFound from "../pages/NotFound";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -26,6 +27,15 @@ const AppRoutes = () => {
   element={
     <ProtectedRoute>
       <Habits />
+
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/upgrade"
+  element={
+    <ProtectedRoute>
+      <Upgrade />
     </ProtectedRoute>
   }
 />

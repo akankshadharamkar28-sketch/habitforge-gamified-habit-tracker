@@ -14,8 +14,10 @@ import FrequencyFilter from "../components/habits/FrequencyFilter";
 import SortFilter from "../components/habits/SortFilter";
 import EmptyState from "../components/habits/EmptyState";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 const Habits = () => {
   const { token } = useAuth();
+  const navigate = useNavigate();
 
   const [habits, setHabits] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -57,8 +59,23 @@ const [updating, setUpdating] = useState(false);
     await fetchHabits();
 
   } catch (error) {
-    console.log(error);
-  } finally {
+
+  if (error.response?.status === 403) {
+
+    toast.error(error.response.data.message);
+
+    setTimeout(() => {
+      navigate("/upgrade");
+    }, 1500);
+
+    return;
+  }
+
+  toast.error(
+    error.response?.data?.message ||
+    "Something went wrong"
+  );
+} finally {
     setCreating(false);
   }
 };

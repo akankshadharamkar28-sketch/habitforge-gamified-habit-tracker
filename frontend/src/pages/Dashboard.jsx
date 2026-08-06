@@ -110,9 +110,26 @@ return (
 <MonthlyLineChart
   data={monthlyData}
 />
-<HeatmapChart
-  data={heatmapData}
-/>
+{dashboard?.isPremium ? (
+  <HeatmapChart
+    data={heatmapData}
+  />
+) : (
+  <div className="bg-white rounded-2xl shadow-md p-8 text-center">
+    <h2 className="text-2xl font-bold mb-3">
+      🔒 Premium Analytics
+    </h2>
+
+    <p className="text-gray-500 mb-6">
+      GitHub-style Heatmap is available only
+      for Premium users.
+    </p>
+
+    <button className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-semibold transition">
+      Upgrade to Premium
+    </button>
+  </div>
+)}
     <WeeklyProgress
   progress={dashboard?.weeklyProgress || 0}
 />

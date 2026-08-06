@@ -62,6 +62,7 @@ const recentHabitLogs = await HabitLog.find({
     longestStreak: user.longestStreak,
     xp: user.xp,
     level: user.level,
+    isPremium: user.isPremium,
     todaysProgress,
     weeklyProgress,
     recentHabitLogs,

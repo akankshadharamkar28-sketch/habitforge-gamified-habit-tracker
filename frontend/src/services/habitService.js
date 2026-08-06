@@ -58,3 +58,15 @@ export const completeHabit = async (id, token) => {
 
   return data;
 };
+
+// Export Habits CSV
+export const exportHabitsCSV = async (token) => {
+  const response = await api.get("/habits/export", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    responseType: "blob",
+  });
+
+  return response;
+};
