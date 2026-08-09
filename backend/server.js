@@ -5,8 +5,8 @@ import connectDB from "./src/config/db.js";
 
 dotenv.config();
 
-// Connect Database
-connectDB();
+// Connect Database before accepting API requests
+await connectDB();
 
 const PORT = process.env.PORT || 5000;
 
