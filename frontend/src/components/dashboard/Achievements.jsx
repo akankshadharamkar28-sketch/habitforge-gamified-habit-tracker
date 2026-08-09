@@ -1,38 +1,115 @@
-const Achievements = ({ dashboard }) => {
-  const badges = [];
+const badgeDetails = {
+  "First Step": {
+    icon: "🌱",
+    description: "Completed your first habit",
+  },
+  Beginner: {
+    icon: "⭐",
+    description: "Reached Level 5",
+  },
+  "Streak Master": {
+    icon: "🔥",
+    description: "Maintained a 7-period streak",
+  },
+};
 
-  if (dashboard?.level >= 2) {
-    badges.push("🌱 Beginner");
-  }
+const achievementDetails = {
+  "100 XP Reached": {
+    icon: "⚡",
+    description: "Earned 100 XP",
+  },
+  "7 Day Streak": {
+    icon: "🔥",
+    description: "Completed habits for 7 consecutive periods",
+  },
+  "Level 5 Reached": {
+    icon: "🏆",
+    description: "Reached Level 5",
+  },
+};
 
-  if (dashboard?.currentStreak >= 7) {
-    badges.push("🔥 Consistent");
-  }
+const AchievementItem = ({ icon, title, description }) => (
+  <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-4">
+    <div className="flex items-center gap-3">
+      <span className="text-2xl">{icon}</span>
 
-  if (dashboard?.level >= 5) {
-    badges.push("🏆 Habit Master");
-  }
+      <div>
+        <p className="font-semibold text-gray-800">{title}</p>
+        <p className="text-sm text-gray-500">{description}</p>
+      </div>
+    </div>
+  </div>
+);
+
+const Achievements = ({ badges, achievements }) => {
+  const hasUnlocks =
+    badges.length > 0 || achievements.length > 0;
 
   return (
     <div className="bg-white rounded-2xl shadow-md p-6">
       <h2 className="text-xl font-bold mb-5">
-        Achievements
+        Achievements & Badges
       </h2>
 
-      {badges.length === 0 ? (
+      {!hasUnlocks ? (
         <p className="text-gray-500">
-          No achievements unlocked yet.
+          Complete habits to unlock your first badge.
         </p>
       ) : (
-        <div className="flex flex-wrap gap-3">
-          {badges.map((badge) => (
-            <span
-              key={badge}
-              className="bg-yellow-100 text-yellow-700 px-4 py-2 rounded-full font-medium"
-            >
-              {badge}
-            </span>
-          ))}
+        <div className="space-y-6">
+          {badges.length > 0 && (
+            <div>
+              <h3 className="mb-3 text-sm font-semibold text-gray-600">
+                BADGES
+              </h3>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {badges.map((badge) => {
+                  const details =
+                    badgeDetails[badge] || {
+                      icon: "🏅",
+                      description: "Unlocked badge",
+                    };
+
+                  return (
+                    <AchievementItem
+                      key={badge}
+                      icon={details.icon}
+                      title={badge}
+                      description={details.description}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {achievements.length > 0 && (
+            <div>
+              <h3 className="mb-3 text-sm font-semibold text-gray-600">
+                ACHIEVEMENTS
+              </h3>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {achievements.map((achievement) => {
+                  const details =
+                    achievementDetails[achievement] || {
+                      icon: "✨",
+                      description: "Achievement unlocked",
+                    };
+
+                  return (
+                    <AchievementItem
+                      key={achievement}
+                      icon={details.icon}
+                      title={achievement}
+                      description={details.description}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

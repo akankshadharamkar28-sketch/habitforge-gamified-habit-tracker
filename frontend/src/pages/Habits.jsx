@@ -29,6 +29,9 @@ const [frequency, setFrequency] = useState("All");
 const [sortBy, setSortBy] = useState("newest");
 const [editingHabit, setEditingHabit] = useState(null);
 const [updating, setUpdating] = useState(false);
+const [completingHabitId, setCompletingHabitId] = useState(null);
+const [celebratingHabitId, setCelebratingHabitId] = useState(null);
+const [completedHabitIds, setCompletedHabitIds] = useState([]);
 
 
   const fetchHabits = async () => {
@@ -118,15 +121,30 @@ const handleDeleteHabit = async (id) => {
 };
 const handleCompleteHabit = async (id) => {
   try {
+    setCompletingHabitId(id);
+
     await completeHabit(id, token);
-    toast.success("Habit completed! 🎉");
+
+    setCompletedHabitIds((previousIds) => [
+      ...new Set([...previousIds, id]),
+    ]);
+
+    setCelebratingHabitId(id);
+
+    toast.success("Habit completed! +10 XP 🎉");
 
     await fetchHabits();
+
+    setTimeout(() => {
+      setCelebratingHabitId(null);
+    }, 1200);
   } catch (error) {
-   toast.error(
-  error.response?.data?.message ||
-  "Something went wrong"
-);
+    toast.error(
+      error.response?.data?.message ||
+        "Something went wrong"
+    );
+  } finally {
+    setCompletingHabitId(null);
   }
 };
 const handleEditHabit = (habit) => {
@@ -170,17 +188,23 @@ const filteredHabits = habits
   return (
     <DashboardLayout>
       <div>
-        <h1 className="text-3xl font-bold">
-          My Habits
-        </h1>
+    <div className="mb-6">
+  <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+    My Habits
+  </h1>
 
-        <p className="text-gray-500 mt-2 mb-6">
-          Manage all your habits here.
-        </p>
+  <p className="mt-2 text-gray-500">
+    Manage all your habits here.
+  </p>
+</div>
+<div className="mb-5">
+  
         <SearchBar
   value={searchTerm}
   onChange={(e) => setSearchTerm(e.target.value)}
 />
+</div>
+<div className="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 <CategoryFilter
   value={category}
   onChange={(e) => setCategory(e.target.value)}
@@ -193,6 +217,8 @@ const filteredHabits = habits
   value={sortBy}
   onChange={(e) => setSortBy(e.target.value)}
 />
+</div>
+
         {loading ? (
           <p>Loading habits...</p>
        ) : filteredHabits.length === 0 ? (
@@ -205,12 +231,15 @@ const filteredHabits = habits
 ) : (
           <div className="grid gap-4">
             {filteredHabits.map((habit) => (
-             <HabitCard
+            <HabitCard
   key={habit._id}
   habit={habit}
   onComplete={handleCompleteHabit}
- onEdit={handleEditHabit}
+  onEdit={handleEditHabit}
   onDelete={handleDeleteHabit}
+  isCompleting={completingHabitId === habit._id}
+  isCelebrating={celebratingHabitId === habit._id}
+  isCompleted={completedHabitIds.includes(habit._id)}
 />
             ))}
           </div>

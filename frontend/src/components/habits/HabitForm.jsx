@@ -49,7 +49,7 @@ const HabitForm = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-xl shadow p-6 space-y-4"
+      className="bg-white rounded-xl shadow p-4 sm:p-6 space-y-4"
     >
       <h2 className="text-xl font-bold">
         {initialData ? "Edit Habit" : "Add New Habit"}
@@ -89,7 +89,7 @@ const HabitForm = ({
         </select>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input
           label="Icon"
           name="icon"

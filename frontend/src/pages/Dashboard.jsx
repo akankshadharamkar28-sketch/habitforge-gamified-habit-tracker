@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import { useAuth } from "../context/AuthContext";
-import { getDashboardData, getAnalyticsData, } from "../services/dashboardService";
+import {
+  getDashboardData,
+  getAnalyticsData,
+  getHeatmapData,
+} from "../services/dashboardService";
 import WelcomeCard from "../components/dashboard/WelcomeCard";
 import StatsCard from "../components/dashboard/StatsCard";
 import ProgressCard from "../components/dashboard/ProgressCard";
@@ -27,21 +31,29 @@ const [heatmapData, setHeatmapData] = useState([]);
 const [loading, setLoading] = useState(true);
 const fetchDashboard = async () => {
   try {
-    const data = await getDashboardData(token);
+    const [dashboardResponse, analyticsResponse] =
+      await Promise.all([
+        getDashboardData(token),
+        getAnalyticsData(token),
+      ]);
 
-    setDashboard(data.dashboard);
-    const analytics = await getAnalyticsData(token);
+    setDashboard(dashboardResponse.dashboard);
 
-setWeeklyData(
-  analytics.analytics.weeklyData
-);
-setMonthlyData(
-  analytics.analytics.monthlyData
-);
-setHeatmapData(
-  analytics.analytics.heatmapData
-);
+    setWeeklyData(
+      analyticsResponse.analytics.weeklyData
+    );
 
+    setMonthlyData(
+      analyticsResponse.analytics.monthlyData
+    );
+
+    if (dashboardResponse.dashboard.isPremium) {
+      const heatmapResponse = await getHeatmapData(token);
+
+      setHeatmapData(heatmapResponse.heatmapData);
+    } else {
+      setHeatmapData([]);
+    }
   } catch (error) {
     console.log(error);
   } finally {
@@ -63,10 +75,10 @@ if (loading) {
 
 return (
   <DashboardLayout>
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <WelcomeCard />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
         <StatsCard
           title="Current Streak"
          value={dashboard?.currentStreak || 0}
@@ -140,7 +152,8 @@ return (
   dashboard={dashboard}
 />
 <Achievements
-  dashboard={dashboard}
+  badges={dashboard?.badges || []}
+  achievements={dashboard?.achievements || []}
 />
     </div>
   </DashboardLayout>

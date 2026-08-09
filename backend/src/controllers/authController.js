@@ -2,147 +2,172 @@ import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-// ===============================
-// Register User
-// POST /api/auth/register
-// ===============================
+const isValidEmail = (email) => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+};
+
+const createToken = (userId) => {
+  return jwt.sign(
+    { id: userId },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" }
+  );
+};
+
+const getSafeUser = (user) => ({
+  _id: user._id,
+  name: user.name,
+  email: user.email,
+  avatar: user.avatar,
+  xp: user.xp,
+  level: user.level,
+  currentStreak: user.currentStreak,
+  longestStreak: user.longestStreak,
+  badges: user.badges,
+  achievements: user.achievements,
+  isPremium: user.isPremium,
+});
 
 export const registerUser = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const name =
+      typeof req.body.name === "string"
+        ? req.body.name.trim()
+        : "";
 
-    // Check required fields
+    const email =
+      typeof req.body.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+
+    const password =
+      typeof req.body.password === "string"
+        ? req.body.password
+        : "";
+
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
-        message: "Please fill all fields",
+        message: "Please fill all fields.",
       });
     }
 
-    // Check if user already exists
+    if (name.length < 2 || name.length > 50) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must be between 2 and 50 characters.",
+      });
+    }
+
+    if (!isValidEmail(email)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email address.",
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 6 characters long.",
+      });
+    }
+
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
       return res.status(400).json({
         success: false,
-        message: "Email already registered",
+        message: "Email already registered.",
       });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-   // Create user
-const user = await User.create({
-  name,
-  email,
-  password: hashedPassword,
-});
+    const user = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+    });
 
-// Generate JWT Token
-const token = jwt.sign(
-  { id: user._id },
-  process.env.JWT_SECRET,
-  { expiresIn: "7d" }
-);
+    const token = createToken(user._id);
 
-// Send Response
-res.status(201).json({
-  success: true,
-  message: "User registered successfully",
-  token,
-  user: {
-    _id: user._id,
-    name: user.name,
-    email: user.email,
-    avatar: user.avatar,
-    xp: user.xp,
-    level: user.level,
-    currentStreak: user.currentStreak,
-    longestStreak: user.longestStreak,
-    badges: user.badges,
-    isPremium: user.isPremium,
-  },
-});
-
+    res.status(201).json({
+      success: true,
+      message: "User registered successfully.",
+      token,
+      user: getSafeUser(user),
+    });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({
+        success: false,
+        message: "Email already registered.",
+      });
+    }
+
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Unable to register user. Please try again.",
     });
   }
 };
-//login user
 
 export const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email =
+      typeof req.body.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
 
-    // Check required fields
+    const password =
+      typeof req.body.password === "string"
+        ? req.body.password
+        : "";
+
     if (!email || !password) {
       return res.status(400).json({
         success: false,
-        message: "Please fill all fields",
+        message: "Please fill all fields.",
       });
     }
 
-    // Find user
     const user = await User.findOne({ email });
 
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password",
+        message: "Invalid email or password.",
       });
     }
 
-    // Compare password
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await bcrypt.compare(
+      password,
+      user.password
+    );
 
     if (!isMatch) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password",
+        message: "Invalid email or password.",
       });
     }
 
-    // Generate JWT Token
-    const token = jwt.sign(
-      { id: user._id },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
+    const token = createToken(user._id);
 
-    // Send Response
     res.status(200).json({
       success: true,
-      message: "Login successful",
+      message: "Login successful.",
       token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar,
-        xp: user.xp,
-        level: user.level,
-        currentStreak: user.currentStreak,
-        longestStreak: user.longestStreak,
-        badges: user.badges,
-        isPremium: user.isPremium,
-      },
+      user: getSafeUser(user),
     });
-
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Unable to log in. Please try again.",
     });
   }
 };
-// ===============================
-// Get Logged In User Profile
-// GET /api/auth/profile
-// ===============================
 
 export const getProfile = async (req, res) => {
   res.status(200).json({

@@ -6,6 +6,7 @@ const habitSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
+      index: true,
     },
 
     title: {
@@ -28,7 +29,7 @@ const habitSchema = new mongoose.Schema(
         "Work",
         "Personal",
         "Finance",
-         "Mindfulness",
+        "Mindfulness",
         "Other",
       ],
       default: "Personal",
@@ -50,11 +51,31 @@ const habitSchema = new mongoose.Schema(
       default: "Daily",
     },
 
+    // Legacy history field.
+    // Do not remove it yet; Task 2 will stop using it safely.
     completedDates: [
       {
         type: Date,
       },
     ],
+
+    // Streak will now be maintained per habit.
+    currentStreak: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    longestStreak: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    lastCompletedDate: {
+      type: Date,
+      default: null,
+    },
 
     isArchived: {
       type: Boolean,
@@ -65,6 +86,8 @@ const habitSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+habitSchema.index({ user: 1, isArchived: 1 });
 
 const Habit = mongoose.model("Habit", habitSchema);
 
